@@ -2,8 +2,7 @@
 import bbsLogo from '../../assets/BBS/BBS_Logo_Concept_Small.png';
 import tactileLogo from '../../assets/CNN/Tactile_Small.png';
 import torusImage from '../../assets/Torus/Title_Card.png';
-import honeydewAward from '../../assets/About/BestGame_HoneyDew.png';
-import honeydewLogo from '../../assets/HoneydewHollow/Stuart_Action.png';
+import initialConditionsImage from '../../assets/Initial-Conditions/Hero_Character.png';
 import { Image } from 'astro:assets';
 import '../styles/site.css';
 
@@ -14,6 +13,7 @@ const projects = [
     category: 'Distributed AI experimentation',
     description: 'A modular client/server platform for running AI and reinforcement-learning experiments across extensible environments.',
     image: bbsLogo,
+    imageAlt: 'Build-a-Bot Stadium logo',
     technologies: ['Go', 'C# / Avalonia', 'JavaScript', 'SQLite'],
     href: '/projects/bbs/'
   },
@@ -23,6 +23,7 @@ const projects = [
     category: 'Software / hardware co-design',
     description: 'A complete path from noisy robotic sensor data and model training to FPGA-ready, quantized inference artifacts.',
     image: tactileLogo,
+    imageAlt: 'Tactile Pattern Classification project mark',
     technologies: ['SystemVerilog', 'PyTorch', 'NumPy', 'FPGA'],
     href: '/projects/tactile/'
   },
@@ -32,17 +33,19 @@ const projects = [
     category: 'Computational geometry',
     description: 'A numerical and physical investigation into turning torus-knot geometry into printable, verifiable manifolds.',
     image: torusImage,
+    imageAlt: 'Torus knot project title image',
     technologies: ['Python', 'SciPy', 'Shapely', 'Blender'],
     href: '/projects/torus/'
   },
   {
     number: '04',
-    title: 'Honeydew Hollow',
-    category: 'Collaborative game project',
-    description: 'A team-built game project, presented through its trailer and a Best Game award certificate.',
-    image: honeydewLogo,
-    technologies: ['C++', 'ECS', 'SFML', 'GLSL'],
-    href: '/projects/honeydew/'
+    title: 'Initial Conditions',
+    category: 'OpenGL engine / 3D world',
+    description: 'A C++23/OpenGL world with 128,000 animated orb creatures, each with its own gaze, blinking, and bobbing.',
+    image: initialConditionsImage,
+    imageAlt: 'A rendered orb creature from Initial Conditions, with expressive blue eyes and a swept crest',
+    technologies: ['C++23', 'OpenGL', 'GLSL', 'SSBO'],
+    href: '/projects/initial-conditions/'
   }
 ];
 ---
@@ -93,7 +96,7 @@ const projects = [
           {projects.map((project) => (
             <article class="project-card">
               <div class="project-image-wrap">
-                <Image src={project.image} alt={`${project.title} project mark`} widths={[320, 640, 960]} sizes="(max-width: 900px) 100vw, 33vw" />
+                <Image src={project.image} alt={project.imageAlt} widths={[320, 640, 960]} sizes="(max-width: 900px) 100vw, 33vw" />
                 <span class="project-number">{project.number}</span>
               </div>
               <div class="project-content">

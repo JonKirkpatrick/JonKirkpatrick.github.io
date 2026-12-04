@@ -1,0 +1,191 @@
+---
+import harbour from '../../../assets/Initial-Conditions/Harbour_From_Above.png';
+import narrows from '../../../assets/Initial-Conditions/Narrows_From_Downtown.png';
+import moonrise from '../../../assets/Initial-Conditions/Moonrise_Over_Cape_Spear.png';
+import sunrise from '../../../assets/Initial-Conditions/Sunrise_Waterford_Valley.png';
+import orbCharacter from '../../../assets/Initial-Conditions/Hero_Character.png';
+import gameplay from '../../../assets/Initial-Conditions/Walking_in_Game.mp4';
+import { Image } from 'astro:assets';
+import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
+import '../../styles/site.css';
+
+const technologies = ['C++23', 'OpenGL', 'GLSL', 'SFML 3', 'ECS', 'SSBO', 'Terrain streaming'];
+---
+
+<CaseStudyLayout
+  title="Initial Conditions"
+  description="Initial Conditions, a C++23 3D engine and game rendering real terrain with OpenGL."
+  projectName="Initial Conditions"
+  githubUrl="https://github.com/JonKirkpatrick/initial-conditions"
+>
+  <section class="case-hero" aria-labelledby="case-title">
+    <div class="case-hero-copy">
+      <a class="back-link" href="/">← Back to selected work</a>
+      <p class="eyebrow">04 / OpenGL engine and 3D world</p>
+      <h1 id="case-title" class="initial-conditions-title">Initial<br /><em>Conditions</em></h1>
+      <p class="case-lede">A C++23 engine and playable 3D world built around real elevation data: terrain streams in around the player beneath a sky driven by time and place.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#gameplay">Watch gameplay <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="https://github.com/JonKirkpatrick/initial-conditions" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://jonkirkpatrick.github.io/initial-conditions/" target="_blank" rel="noopener noreferrer">Explore the docs <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="case-hero-mark">
+      <Image src={harbour} alt="Initial Conditions rendering of a coastal landscape, ocean, and player character" widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 460px" />
+      <span>Start with real terrain.<br />Build a world around it.</span>
+    </div>
+  </section>
+
+  <section class="case-facts" aria-label="Project facts">
+    <div><span>Population</span><strong>128,000 orb creatures</strong></div>
+    <div><span>Per-orb state</span><strong>SSBO-backed rendering</strong></div>
+    <div><span>Renderer</span><strong>OpenGL + GLSL</strong></div>
+    <div><span>Status</span><strong>Work in progress</strong></div>
+  </section>
+
+  <section class="case-section" aria-labelledby="world-title">
+    <div class="case-section-label"><span>01</span><span>The world</span></div>
+    <div class="case-section-body">
+      <h2 id="world-title">A real place, rebuilt as a living 3D environment.</h2>
+      <div class="case-two-column-copy">
+        <p>The current scene is based on the coast near St. John’s, Newfoundland. A Python terrain-generation pipeline turns Copernicus elevation data into map tiles that the engine can load into its world.</p>
+        <p>The environment is designed to feel more than a static terrain demo: ocean, day and night lighting, atmosphere, shadows, and ambient occlusion all contribute to the changing view.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="architecture-band" aria-labelledby="architecture-title">
+    <div class="architecture-copy">
+      <p class="eyebrow">The technical shape</p>
+      <h2 id="architecture-title">Move through the world without stopping the render loop.</h2>
+      <p>The terrain streamer keeps nearby tiles around the camera, loads tiles on a background thread, then uploads their data to OpenGL using texture arrays and pixel buffer objects.</p>
+    </div>
+    <div class="architecture-diagram" aria-label="Terrain rendering pipeline">
+      <div class="diagram-node"><span>01</span><strong>Elevation data</strong><small>Copernicus DEM tiles</small></div>
+      <div class="diagram-connector">Stream</div>
+      <div class="diagram-node"><span>02</span><strong>Terrain window</strong><small>Background tile loading</small></div>
+      <div class="diagram-connector">Render</div>
+      <div class="diagram-node"><span>03</span><strong>OpenGL scene</strong><small>Shaders + atmosphere</small></div>
+    </div>
+  </section>
+
+  <section class="evidence-section" aria-labelledby="orbs-title">
+    <div class="evidence-copy">
+      <p class="eyebrow">02 / A living population</p>
+      <h2 id="orbs-title">128,000 creatures. Each with a point of view.</h2>
+      <p>The demo scene renders 128,000 individual orb creatures using shader storage buffer objects (SSBOs) to provide their data to the GPU. They are not one repeated static prop: each orb has its own gaze direction, blink state, pupil dilation, and bobbing cadence.</p>
+      <p>The eye shader also models a retro-reflective tapetum lucidum, giving the creatures' eyes a distinctive response to light.</p>
+      <div class="tag-list case-tags" aria-label="Orb creature rendering features">
+        <span>128,000 instances</span>
+        <span>Per-orb gaze</span>
+        <span>Procedural blinking</span>
+        <span>Pupil dilation</span>
+        <span>Retro-reflective eyes</span>
+        <span>Independent bobbing</span>
+      </div>
+    </div>
+    <div class="evidence-image"><Image src={orbCharacter} alt="Close-up render of an orb creature with blue eyes and a swept crest" widths={[320, 640, 960]} sizes="(max-width: 900px) 100vw, 600px" loading="lazy" /></div>
+  </section>
+
+  <section class="case-section" aria-labelledby="shaders-title">
+    <div class="case-section-label"><span>03</span><span>Shader system</span></div>
+    <div class="case-section-body">
+      <h2 id="shaders-title">A manifest for programs. Shared headers for the ideas inside them.</h2>
+      <div class="case-two-column-copy">
+        <p>A JSON shader manifest describes named render programs, their vertex and fragment stages, and the attributes, outputs, and uniforms they expect. It gives the engine one explicit registry for how C++ and GLSL connect, rather than scattering those bindings through setup code.</p>
+        <p>Shader sources can include reusable GLSL headers for shared work such as orb data, geometry, shadows, terrain, and sky rendering. Common logic stays in one place while each shader remains focused on its own pass.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="text-link" href="https://github.com/JonKirkpatrick/initial-conditions/blob/main/bin/shader_manifest.json" target="_blank" rel="noopener noreferrer">Explore the shader manifest <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://github.com/JonKirkpatrick/initial-conditions/tree/main/bin/shaders/common" target="_blank" rel="noopener noreferrer">Browse shared GLSL headers <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section" id="gameplay" aria-labelledby="gameplay-title">
+    <div class="demo-copy">
+      <p class="eyebrow">In motion</p>
+      <h2 id="gameplay-title">Walk the world as it renders around you.</h2>
+      <p>The gameplay capture shows the current experience in motion, with the player moving through the streamed landscape and the in-game compass and map HUD visible.</p>
+      <a class="text-link" href={gameplay} target="_blank" rel="noopener noreferrer">Open video file <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="demo-video-wrap">
+      <video controls preload="metadata">
+        <source src={gameplay} type="video/mp4" />
+        Your browser does not support embedded video.
+      </video>
+    </div>
+  </section>
+
+  <section class="case-section" id="documentation" aria-labelledby="documentation-title">
+    <div class="case-section-label"><span>04</span><span>Documentation</span></div>
+    <div class="case-section-body">
+      <h2 id="documentation-title">The project has a guide to its systems, not just its source.</h2>
+      <p class="section-intro">The documentation site walks through the engine’s organization, design decisions, and API. Start with the overview, then follow a system deeper.</p>
+      <div class="document-grid">
+        <article class="document-abstract">
+          <span class="document-number">01</span>
+          <p class="project-category">Start here</p>
+          <h3>Project overview</h3>
+          <p>A guided introduction to the engine, current systems, and how to navigate the docs.</p>
+          <a class="card-link" href="https://jonkirkpatrick.github.io/initial-conditions/docs/intro" target="_blank" rel="noopener noreferrer">Explore the project docs <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="document-abstract">
+          <span class="document-number">02</span>
+          <p class="project-category">Engine systems</p>
+          <h3>How the world works</h3>
+          <p>Detailed notes on the ECS, terrain streaming, and the astronomy that drives the sky.</p>
+          <a class="card-link" href="https://jonkirkpatrick.github.io/initial-conditions/docs/CoreModules/ECS" target="_blank" rel="noopener noreferrer">Read the ECS architecture <span aria-hidden="true">↗</span></a>
+          <a class="card-link" href="https://jonkirkpatrick.github.io/initial-conditions/docs/EnvironmentalSystems/TerrainStreamer" target="_blank" rel="noopener noreferrer">Read about terrain streaming <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="document-abstract">
+          <span class="document-number">03</span>
+          <p class="project-category">Design + reference</p>
+          <h3>Renderer and API</h3>
+          <p>Read the renderer-backend decision and browse generated C++ class and source documentation.</p>
+          <a class="card-link" href="https://jonkirkpatrick.github.io/initial-conditions/docs/loose-documents/ADR-001-renderer-backend-boundary" target="_blank" rel="noopener noreferrer">Read the renderer design note <span aria-hidden="true">↗</span></a>
+          <a class="card-link" href="https://jonkirkpatrick.github.io/initial-conditions/docs/api/index_classes" target="_blank" rel="noopener noreferrer">Browse the C++ API <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-section" aria-labelledby="gallery-title">
+    <div class="case-section-label"><span>05</span><span>Field notes</span></div>
+    <div class="case-section-body">
+      <h2 id="gallery-title">The same coastline, under changing skies.</h2>
+      <div class="case-gallery">
+        <figure class="gallery-feature">
+          <div class="gallery-image"><Image src={harbour} alt="Coastal harbour terrain and ocean viewed from above in Initial Conditions" widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 800px" loading="eager" /></div>
+          <figcaption><strong>Terrain from above</strong><span>Elevation data becomes a navigable coast, with the player and map HUD in view.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="gallery-image"><Image src={narrows} alt="The Narrows and surrounding terrain viewed from downtown" widths={[320, 640, 960]} sizes="(max-width: 900px) 100vw, 400px" loading="lazy" /></div>
+          <figcaption><strong>Across the Narrows</strong><span>A view toward the inlet and terrain from another point in the world.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="gallery-image"><Image src={moonrise} alt="Moonrise over Cape Spear in the Initial Conditions night scene" widths={[320, 640, 960]} sizes="(max-width: 900px) 100vw, 400px" loading="lazy" /></div>
+          <figcaption><strong>Moonrise at Cape Spear</strong><span>The sky and lighting shift into a darker night-time scene.</span></figcaption>
+        </figure>
+        <figure>
+          <div class="gallery-image"><Image src={sunrise} alt="Sunrise over Waterford Valley in Initial Conditions" widths={[320, 640, 960]} sizes="(max-width: 900px) 100vw, 400px" loading="lazy" /></div>
+          <figcaption><strong>Sunrise over Waterford Valley</strong><span>Warm sky colors meet a shadowed landscape at dawn.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-section case-outcome" aria-labelledby="outcome-title">
+    <div class="case-section-label"><span>06</span><span>What this adds</span></div>
+    <div class="case-section-body">
+      <h2 id="outcome-title">A graphics project grounded in a real landscape.</h2>
+      <div class="case-two-column-copy">
+        <p>Initial Conditions brings together engine architecture, data processing, and real-time rendering. The work spans from converting geographic elevation data into terrain tiles to building the systems that display and stream those tiles in a 3D world.</p>
+        <p>The project is still evolving, but the current build already provides a concrete way to explore the environment: walk through the landscape, watch the lighting change, and see the world respond as new terrain comes into range.</p>
+      </div>
+      <div class="tag-list case-tags" aria-label="Initial Conditions project technologies">
+        {technologies.map((technology) => <span>{technology}</span>)}
+      </div>
+    </div>
+  </section>
+</CaseStudyLayout>
